@@ -307,20 +307,28 @@ impl Renderer<'_> {
     }
 
     fn item(&mut self, blocks: &[Block], level: ListDepth, table: usize) -> Doc {
-        let starts_inline = matches!(
-            blocks.first(),
-            Some(Block::Plain(inlines) | Block::Para(inlines))
-                if !matches!(inlines.as_slice(), [Inline::Math(MathType::DisplayMath, _)])
-        );
+        // A paragraph opens the item, unless it holds only display math.
+        let opens_item = |block: &Block| {
+            matches!(
+                block,
+                Block::Plain(inlines) | Block::Para(inlines)
+                    if !matches!(inlines.as_slice(), [Inline::Math(MathType::DisplayMath, _)])
+            )
+        };
+        let starts_inline = blocks.first().is_some_and(opens_item);
         let offset = usize::from(!starts_inline);
         let mut docs = Vec::with_capacity(blocks.len() + offset);
         if !starts_inline {
             docs.push(literal("{blank}"));
         }
+        // An empty paragraph before the one that opens the item leaves no
+        // trace.
+        let mut written = !starts_inline;
         for (index, block) in blocks.iter().enumerate() {
             let position = index + offset;
+            let opens = !written && opens_item(block);
             let block_doc = match block {
-                Block::Plain(inlines) | Block::Para(inlines) if position == 0 => {
+                Block::Plain(inlines) | Block::Para(inlines) if opens => {
                     if let Some(split) = inlines
                         .iter()
                         .position(|inline| matches!(inline, Inline::Math(MathType::DisplayMath, _)))
@@ -350,10 +358,12 @@ impl Renderer<'_> {
                 }
                 _ => self.block(block, level, table),
             };
-            if position == 0 {
+            if opens {
+                written = !block_doc.is_empty();
                 docs.push(block_doc);
                 continue;
             }
+            written = true;
             docs.push(match block {
                 Block::BulletList(_) | Block::OrderedList(..) => {
                     let plain = match block {
@@ -379,10 +389,13 @@ impl Renderer<'_> {
                 }
                 Block::HorizontalRule => hcat([cr(), literal("+"), blankline(), block_doc]),
                 Block::Plain(_) | Block::Para(_) => hcat([cr(), literal("+"), cr(), block_doc]),
+                // Pandoc writes nothing after the `+` of an empty block, so a
+                // paragraph after it reads `+` as text. Native mode keeps a
+                // blank line there.
                 _ => hcat([
                     cr(),
                     literal("+"),
-                    if block_doc.is_empty() {
+                    if block_doc.is_empty() && self.options.native_features {
                         blankline()
                     } else {
                         cr()

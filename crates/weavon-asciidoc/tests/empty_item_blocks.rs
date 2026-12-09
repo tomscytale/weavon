@@ -1,0 +1,57 @@
+//! Blocks that render empty in a list item.
+//! <!-- fact:pandoc_version -->Pandoc 3.14<!-- /fact --> opens an item with
+//! its first paragraph that has text, so an empty paragraph before it leaves
+//! no trace. Any other empty block keeps its `+`, and Pandoc writes nothing
+//! after that `+`. Native mode writes a blank line there, because Asciidoctor
+//! would print a second `+` before a following paragraph as text.
+
+mod support;
+
+use support::{DIALECTS, check, from_html, from_native_block as native, write};
+use weavon_core::WrapOption;
+
+#[test]
+fn an_empty_paragraph_before_the_text_leaves_no_trace() {
+    check(
+        &native(r#"BulletList [[Plain [],Plain [Str "a"]],[Plain [Str "z"]]]"#),
+        WrapOption::WrapNone,
+        "* a\n* z\n",
+    );
+    check(
+        &native(r#"OrderedList (1,Decimal,Period) [[Para [],Para [],Para [Str "a"]]]"#),
+        WrapOption::WrapNone,
+        "[arabic]\n. a\n",
+    );
+    // Display math alone does not open the item.
+    let doc = native(r#"BulletList [[Plain [],Plain [Math DisplayMath "m"]]]"#);
+    for native in [false, true] {
+        assert_eq!(
+            write(&doc, "asciidoctor", WrapOption::WrapNone, native),
+            "* \n+\n[latexmath]\n++++\nm\n++++\n"
+        );
+    }
+}
+
+#[test]
+fn nothing_follows_the_plus_of_an_empty_block() {
+    let doc =
+        from_html("<ul>\n<li>first<br>\n<div dir=\"rtl\"></div>\n</li>\n<li>second</li>\n</ul>");
+    for format in DIALECTS {
+        assert_eq!(
+            write(&doc, format, WrapOption::WrapNone, false),
+            "* first +\n+\n* second\n"
+        );
+    }
+    let doc =
+        native(r#"BulletList [[Plain [Str "a"],RawBlock (Format "html") "<x>",Plain [Str "b"]]]"#);
+    for format in DIALECTS {
+        assert_eq!(
+            write(&doc, format, WrapOption::WrapNone, false),
+            "* a\n+\n+\nb\n"
+        );
+        assert_eq!(
+            write(&doc, format, WrapOption::WrapNone, true),
+            "* a\n+\n\n+\nb\n"
+        );
+    }
+}
