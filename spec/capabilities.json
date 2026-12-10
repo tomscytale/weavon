@@ -430,8 +430,8 @@
     "raw_tex": {
       "status": "passing",
       "units": {
-        "passing": 1507,
-        "total": 1507
+        "passing": 1536,
+        "total": 1536
       }
     },
     "rebase_relative_paths": {
@@ -737,8 +737,8 @@
     },
     "epub": {
       "read": {
-        "passing": 7,
-        "total": 7
+        "passing": 8,
+        "total": 8
       },
       "status": "passing"
     },
@@ -810,9 +810,13 @@
       "status": "partial"
     },
     "latex": {
+      "end_to_end": {
+        "passing": 11,
+        "total": 11
+      },
       "read": {
-        "passing": 7232,
-        "total": 7232
+        "passing": 7764,
+        "total": 7764
       },
       "status": "passing"
     },
@@ -878,19 +882,19 @@
     },
     "muse": {
       "read": {
-        "passing": 24,
-        "total": 24
+        "passing": 38,
+        "total": 38
       },
       "status": "passing"
     },
     "native": {
       "end_to_end": {
-        "passing": 1355,
-        "total": 1355
+        "passing": 1358,
+        "total": 1358
       },
       "read": {
-        "passing": 796,
-        "total": 796
+        "passing": 799,
+        "total": 799
       },
       "status": "passing"
     },
@@ -910,8 +914,8 @@
     },
     "org": {
       "read": {
-        "passing": 24,
-        "total": 24
+        "passing": 286,
+        "total": 286
       },
       "status": "passing"
     },
@@ -1171,9 +1175,9 @@
       }
     },
     "epub-cover-image": {
-      "status": "partial",
+      "status": "passing",
       "units": {
-        "passing": 4,
+        "passing": 5,
         "total": 5
       }
     },
@@ -1453,8 +1457,8 @@
     "metadata": {
       "status": "passing",
       "units": {
-        "passing": 109,
-        "total": 109
+        "passing": 157,
+        "total": 157
       }
     },
     "metadata-file": {
@@ -1500,9 +1504,9 @@
       }
     },
     "output": {
-      "status": "partial",
+      "status": "passing",
       "units": {
-        "passing": 17,
+        "passing": 18,
         "total": 18
       }
     },
@@ -1558,8 +1562,8 @@
     "reference-doc": {
       "status": "partial",
       "units": {
-        "passing": 105,
-        "total": 106
+        "passing": 114,
+        "total": 115
       }
     },
     "reference-links": {
@@ -1677,8 +1681,8 @@
     "template": {
       "status": "passing",
       "units": {
-        "passing": 931,
-        "total": 931
+        "passing": 955,
+        "total": 955
       }
     },
     "title-prefix": {
@@ -1696,9 +1700,9 @@
       }
     },
     "toc": {
-      "status": "partial",
+      "status": "passing",
       "units": {
-        "passing": 144,
+        "passing": 146,
         "total": 146
       }
     },
@@ -2114,13 +2118,13 @@
     },
     "gfm": {
       "end_to_end": {
-        "passing": 1780,
-        "total": 1780
+        "passing": 1786,
+        "total": 1786
       },
       "status": "passing",
       "write": {
-        "passing": 1780,
-        "total": 1780
+        "passing": 1786,
+        "total": 1786
       }
     },
     "haddock": {
@@ -2136,13 +2140,13 @@
     },
     "html": {
       "end_to_end": {
-        "passing": 974,
-        "total": 974
+        "passing": 977,
+        "total": 977
       },
       "status": "passing",
       "write": {
-        "passing": 974,
-        "total": 974
+        "passing": 977,
+        "total": 977
       }
     },
     "html4": {
@@ -2437,24 +2441,24 @@
     },
     "plain": {
       "end_to_end": {
-        "passing": 1772,
-        "total": 1772
+        "passing": 1774,
+        "total": 1774
       },
       "status": "passing",
       "write": {
-        "passing": 1772,
-        "total": 1772
+        "passing": 1774,
+        "total": 1774
       }
     },
     "pptx": {
       "end_to_end": {
-        "passing": 8,
-        "total": 8
+        "passing": 11,
+        "total": 11
       },
       "status": "passing",
       "write": {
-        "passing": 8,
-        "total": 8
+        "passing": 11,
+        "total": 11
       }
     },
     "revealjs": {
@@ -2640,8 +2644,8 @@
     },
     "options": {
       "not_applicable": 1,
-      "partial": 9,
-      "passing": 99
+      "partial": 6,
+      "passing": 102
     },
     "output_formats": {
       "not_applicable": 1,
@@ -2649,8 +2653,11 @@
       "passing": 75
     },
     "units": {
-      "passing": 66073,
-      "total": 66119
+      "byte_identical": 66864,
+      "passing": 66997,
+      "regressions": 0,
+      "skipped": 0,
+      "total": 67022
     }
   }
 }
