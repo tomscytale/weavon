@@ -1,9 +1,4 @@
 //! Blocks that render empty in a list item.
-//! <!-- fact:pandoc_version -->Pandoc 3.14<!-- /fact --> opens an item with
-//! its first paragraph that has text, so an empty paragraph before it leaves
-//! no trace. Any other empty block keeps its `+`, and Pandoc writes nothing
-//! after that `+`. Native mode writes a blank line there, because Asciidoctor
-//! would print a second `+` before a following paragraph as text.
 
 mod support;
 
@@ -22,7 +17,10 @@ fn an_empty_paragraph_before_the_text_leaves_no_trace() {
         WrapOption::WrapNone,
         "[arabic]\n. a\n",
     );
-    // Display math alone does not open the item.
+}
+
+#[test]
+fn display_math_alone_does_not_open_the_item() {
     let doc = native(r#"BulletList [[Plain [],Plain [Math DisplayMath "m"]]]"#);
     for native in [false, true] {
         assert_eq!(

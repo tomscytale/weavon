@@ -40,7 +40,6 @@ pub fn from_native(inlines: &str) -> Pandoc {
     }
 }
 
-/// Builds a document with one block from Pandoc's native block syntax.
 pub fn from_native_block(block: &str) -> Pandoc {
     Pandoc {
         blocks: vec![weavon_native::read_block(block, 64).unwrap()],

@@ -307,7 +307,6 @@ impl Renderer<'_> {
     }
 
     fn item(&mut self, blocks: &[Block], level: ListDepth, table: usize) -> Doc {
-        // A paragraph opens the item, unless it holds only display math.
         let opens_item = |block: &Block| {
             matches!(
                 block,
@@ -321,8 +320,6 @@ impl Renderer<'_> {
         if !starts_inline {
             docs.push(literal("{blank}"));
         }
-        // An empty paragraph before the one that opens the item leaves no
-        // trace, so it does not count as a written block.
         let mut written = offset;
         for (index, block) in blocks.iter().enumerate() {
             let opens = written == 0 && opens_item(block);
@@ -388,9 +385,8 @@ impl Renderer<'_> {
                 }
                 Block::HorizontalRule => hcat([cr(), literal("+"), blankline(), block_doc]),
                 Block::Plain(_) | Block::Para(_) => hcat([cr(), literal("+"), cr(), block_doc]),
-                // Pandoc writes nothing after the `+` of an empty block, so a
-                // paragraph after it reads `+` as text. Native mode keeps a
-                // blank line there.
+                // Asciidoctor prints a second `+` before a paragraph as text, so
+                // native mode adds a blank line.
                 _ => hcat([
                     cr(),
                     literal("+"),
