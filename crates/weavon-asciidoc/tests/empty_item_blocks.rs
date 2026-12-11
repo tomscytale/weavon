@@ -55,3 +55,33 @@ fn nothing_follows_the_plus_of_an_empty_block() {
         );
     }
 }
+
+#[test]
+fn an_empty_paragraph_does_not_count_before_a_nested_list() {
+    check(
+        &native(r#"BulletList [[Para [],Para [Str "a"],BulletList [[Plain [Str "b"]]]]]"#),
+        WrapOption::WrapNone,
+        "* a\n** b\n",
+    );
+    check(
+        &native(r#"BulletList [[Para [],Para [],BulletList [[Plain [Str "b"]]]]]"#),
+        WrapOption::WrapNone,
+        "* \n** b\n",
+    );
+    check(
+        &native(
+            r#"BulletList [[Para [],Para [Str "a"],Para [Str "c"],BulletList [[Plain [Str "b"]]]]]"#,
+        ),
+        WrapOption::WrapNone,
+        "* a\n+\nc\n\n** b\n",
+    );
+}
+
+#[test]
+fn a_mark_after_an_empty_paragraph_is_not_a_checkbox() {
+    check(
+        &native(r#"BulletList [[Para [],Plain [Str "☐",Space,Str "a"]]]"#),
+        WrapOption::WrapNone,
+        "* ☐ a\n",
+    );
+}
