@@ -322,11 +322,10 @@ impl Renderer<'_> {
             docs.push(literal("{blank}"));
         }
         // An empty paragraph before the one that opens the item leaves no
-        // trace.
-        let mut written = !starts_inline;
+        // trace, so it does not count as a written block.
+        let mut written = offset;
         for (index, block) in blocks.iter().enumerate() {
-            let position = index + offset;
-            let opens = !written && opens_item(block);
+            let opens = written == 0 && opens_item(block);
             let block_doc = match block {
                 Block::Plain(inlines) | Block::Para(inlines) if opens => {
                     if let Some(split) = inlines
@@ -339,7 +338,8 @@ impl Renderer<'_> {
                             literal("+"),
                             self.paragraph(inlines.get(split..).unwrap_or_default(), table > 0),
                         ])
-                    } else if self.dialect != Dialect::Legacy
+                    } else if index == 0
+                        && self.dialect != Dialect::Legacy
                         && let Some(Inline::Str(mark)) = inlines.first()
                         && matches!(mark.as_str(), "☒" | "☐")
                     {
@@ -359,11 +359,10 @@ impl Renderer<'_> {
                 _ => self.block(block, level, table),
             };
             if opens {
-                written = !block_doc.is_empty();
+                written += usize::from(!block_doc.is_empty());
                 docs.push(block_doc);
                 continue;
             }
-            written = true;
             docs.push(match block {
                 Block::BulletList(_) | Block::OrderedList(..) => {
                     let plain = match block {
@@ -374,7 +373,7 @@ impl Renderer<'_> {
                         _ => true,
                     };
                     hcat([
-                        if position > 1 && plain {
+                        if written > 1 && plain {
                             blankline()
                         } else {
                             cr()
@@ -403,6 +402,7 @@ impl Renderer<'_> {
                     block_doc,
                 ]),
             });
+            written += 1;
         }
         hcat(docs)
     }
